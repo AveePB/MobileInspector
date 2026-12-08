@@ -1,0 +1,17 @@
+# Minimal Doxyfile - run `doxygen Doxyfile` in this folder.
+PROJECT_NAME           = "RobotAuxFirmware"
+OUTPUT_DIRECTORY       = docs
+INPUT                  = .
+FILE_PATTERNS          = *.ino *.h *.cpp
+EXTENSION_MAPPING      = ino=C++
+EXCLUDE_PATTERNS       = docs/*
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_STATIC         = YES
+EXTRACT_PRIVATE        = YES
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_SUPPORT       = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+SOURCE_BROWSER         = YES
+HAVE_DOT               = NO

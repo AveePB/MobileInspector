@@ -1,0 +1,57 @@
+# ROS 2 / colcon workspace artifacts
+build/
+install/
+log/
+.colcon/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Model weights & large binaries
+*.pt
+
+# C / C++ / ROS message build artifacts (if any C++ or interface packages exist)
+*.o
+*.obj
+*.a
+*.lib
+*.dylib
+*.dll
+*.exe
+
+# Python packaging & virtual environments
+*.egg-info/
+*.egg
+dist/
+wheels/
+.eggs/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Editors & IDEs
+**/.vscode/*
+!**/.vscode/settings.json
+!**/.vscode/tasks.json
+!**/.vscode/launch.json
+!**/.vscode/extensions.json
+browse.vc.db*
+*.db
+*.db-wal
+*.db-shm
+*.db.lock
+*.swp
+*.swo
+*~
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

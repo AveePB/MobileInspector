@@ -1,0 +1,14 @@
+# Count Geiger pulses for a fixed time. The call returns when the counting is over.
+# duration_s: 0.1 .. 60 s, 0 = default (1 s)
+float32 duration_s
+---
+bool success
+string message
+builtin_interfaces/Time stamp
+uint32 counts
+float32 measured_duration_s
+float32 cpm
+# 1-sigma Poisson uncertainty of the count (at least 1 count, so zero counts are not "exact")
+float32 cpm_stddev
+float32 usv_h
+float32 usv_h_stddev

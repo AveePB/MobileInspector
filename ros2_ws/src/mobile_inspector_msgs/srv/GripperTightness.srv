@@ -1,0 +1,7 @@
+# Set the gripper tightness in percent, 0..100.
+float32 percent
+---
+bool success
+string message
+float32 percent
+float32 servo_angle_deg

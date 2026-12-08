@@ -1,0 +1,19 @@
+{
+    "ROS2.distro": "humble",
+    "python.autoComplete.extraPaths": [
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_vision/lib/python3.10/site-packages",
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_peripherals/lib/python3.10/site-packages",
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_msgs/local/lib/python3.10/dist-packages",
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_base/lib/python3.10/site-packages",
+        "/opt/ros/humble/lib/python3.10/site-packages",
+        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_vision/lib/python3.10/site-packages",
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_peripherals/lib/python3.10/site-packages",
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_msgs/local/lib/python3.10/dist-packages",
+        "/home/robotai/Desktop/MobileInspector/ros2_ws/install/mobile_inspector_base/lib/python3.10/site-packages",
+        "/opt/ros/humble/lib/python3.10/site-packages",
+        "/opt/ros/humble/local/lib/python3.10/dist-packages"
+    ]
+}

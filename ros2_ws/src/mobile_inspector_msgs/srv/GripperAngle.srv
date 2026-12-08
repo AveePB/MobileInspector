@@ -1,0 +1,6 @@
+# Set the gripper angle in degrees (limits are enforced by the controller, normally 0..30).
+float32 angle_deg
+---
+bool success
+string message
+float32 angle_deg

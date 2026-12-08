@@ -1,0 +1,26 @@
+# Read one frame from the VL53L5CX multizone ToF sensor.
+# Only the upper half of the zones is returned by default (see the node parameter tof.rows).
+#
+# resolution: 0 = keep the current mode, 16 (4x4 zones) or 64 (8x8 zones)
+uint8 resolution
+# also return the per-zone target status (distances of invalid zones are NaN either way)
+bool include_status
+# how long the sensor may take to deliver a frame; 0 = default (1 s)
+float32 timeout_s
+---
+bool success
+string message
+std_msgs/Header header
+# resolution the sensor is running at (16 or 64)
+uint8 sensor_resolution
+# dimensions of the returned block, row-major: index = x + y * width
+uint8 width
+uint8 height
+# index of the first returned row inside the full sensor frame
+uint8 first_row
+# which rows were returned: "upper", "lower" or "all"
+string rows
+# distance in metres, NaN where the zone has no valid target
+float32[] distance_m
+# per-zone target status as reported by the sensor (empty unless include_status)
+uint8[] target_status

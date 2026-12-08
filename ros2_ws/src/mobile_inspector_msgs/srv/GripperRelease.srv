@@ -1,0 +1,8 @@
+# Move the gripper to its initial position, then switch the servo PWM off.
+# part: "all" (default when empty), "angle" or "tightness"
+string part
+---
+bool success
+string message
+# the controller cuts the PWM this long after the call (the servos need time to get home)
+float32 release_after_s

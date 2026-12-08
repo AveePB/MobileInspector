@@ -1,0 +1,10 @@
+# Read the IMU (MPU-6500) once.
+# samples: number of 200 Hz readings the controller averages (0 = 1 reading, max 200).
+uint8 samples
+---
+bool success
+string message
+# Angular velocity [rad/s] and linear acceleration [m/s^2] in the IMU frame.
+# orientation_covariance[0] = -1: the MPU-6500 has no magnetometer, so there is no orientation.
+sensor_msgs/Imu imu
+float32 temperature_c
