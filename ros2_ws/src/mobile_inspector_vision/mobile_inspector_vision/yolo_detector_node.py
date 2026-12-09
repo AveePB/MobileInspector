@@ -8,6 +8,7 @@ from rclpy.node import Node
 from rclpy.qos import HistoryPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Image
 from std_msgs.msg import String
+from std_srvs.srv import SetBool
 from ultralytics import YOLO
 
 # =====================================================================
@@ -18,7 +19,9 @@ CONFIG = {
     'input_topic': '/camera/image_raw',
     'annotated_topic': '/yolo/image_annotated',
     'detections_topic': '/yolo/detections_json',
-    'model_path': 'yolov8n.pt',                   # Default YOLOv8n; swap to custom .pt later
+    'enable_service': '~/set_enabled',
+    'enabled': True,                              # Enabled by default; toggle via SetBool service
+    'model_path': '/home/robotai/AI_Models/yolov8n.pt',                   # Default YOLOv8n; swap to custom .pt later
     'device': 'cuda:0',                           # 'cuda:0' or 'cpu'
     'imgsz': 640,                                 # Inference resolution (multiple of 32)
     'conf': 0.45,                                 # Confidence threshold
@@ -47,8 +50,10 @@ class YoloDetectorNode(Node):
         self.bridge = CvBridge()
 
         self._lock = threading.Lock()
+        self._enabled = bool(cfg.get('enabled', True))
         self._latest_msg: Image | None = None
         self._stop_event = threading.Event()
+        self._preview_open = False
 
         reliability = (
             ReliabilityPolicy.BEST_EFFORT
@@ -79,22 +84,57 @@ class YoloDetectorNode(Node):
             else None
         )
 
+        self.enable_srv = self.create_service(
+            SetBool,
+            str(cfg['enable_service']),
+            self._on_set_enabled,
+        )
+
         self._worker = threading.Thread(target=self._inference_loop, daemon=True)
         self._worker.start()
 
         self.get_logger().info(
-            f"YOLO node listening on \"{cfg['input_topic']}\" using {cfg['device']}"
+            f"YOLO node listening on \"{cfg['input_topic']}\" using {cfg['device']} "
+            f"(enabled={self._enabled}, service={self.enable_srv.srv_name})"
         )
+
+    def _is_enabled(self) -> bool:
+        with self._lock:
+            return self._enabled
+
+    def _on_set_enabled(self, request: SetBool.Request, response: SetBool.Response):
+        target_state = bool(request.data)
+        with self._lock:
+            self._enabled = target_state
+            if not target_state:
+                # Drop any buffered frame so stale detections aren't emitted later
+                self._latest_msg = None
+
+        if not target_state and self.show_preview and self._preview_open:
+            cv2.destroyAllWindows()
+            self._preview_open = False
+
+        state_label = 'ENABLED' if target_state else 'DISABLED'
+        self.get_logger().info(f'YOLO detection {state_label} via service.')
+        response.success = True
+        response.message = f'YOLO detection {state_label.lower()}.'
+        return response
 
     def _on_image(self, msg: Image):
         with self._lock:
+            if not self._enabled:
+                return
             self._latest_msg = msg
 
     def _inference_loop(self):
         while not self._stop_event.is_set():
+            if not self._is_enabled():
+                self._stop_event.wait(timeout=0.05)
+                continue
+
             msg = None
             with self._lock:
-                if self._latest_msg is not None:
+                if self._enabled and self._latest_msg is not None:
                     msg = self._latest_msg
                     self._latest_msg = None
 
@@ -114,6 +154,10 @@ class YoloDetectorNode(Node):
                 verbose=False,
             )
             result = results[0]
+
+            # Re-check enabled state in case it was turned off while predict() ran
+            if not self._is_enabled():
+                continue
 
             if self.detections_pub is not None:
                 detections = []
@@ -150,6 +194,7 @@ class YoloDetectorNode(Node):
                 self.annotated_pub.publish(out_msg)
 
             if self.show_preview and annotated_frame is not None:
+                self._preview_open = True
                 cv2.imshow('Jetson CSI Camera + YOLO', annotated_frame)
                 if cv2.waitKey(1) & 0xFF == ord('q'):
                     self.get_logger().info('Preview closed by user ("q" pressed).')
